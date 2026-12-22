@@ -13,7 +13,7 @@ Başlangıç reposunun kendi açıklaması: [docs/BASLANGIC-README.md](docs/BASL
 
 ## Çalıştırma
 
-1. Önce API'yi başlatın (API reposundaki README). Swagger: http://localhost:5050/swagger
+1. Önce [studio-project-api](https://github.com/egecelebi3535/studio-project-api) projesini başlatın (README’deki adımlar). Swagger: http://localhost:5050/swagger
 2. Bu klasörde Node.js 22.12 veya üzeriyle:
 
 ```sh
