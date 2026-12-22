@@ -31,8 +31,9 @@ Derleme: `npm run build` — Testler: `npm test`
 | Klasör | Görevi |
 |---|---|
 | `src/pages/` | Sayfalar (Üyeler, Salonlar, Ders Programı, Raporlar…) ve ekran akışları |
-| `src/components/` | Tekrar kullanılan parçalar: Sidebar, ScheduleTable, SessionMembers, EditForm… |
-| `src/layouts/DashboardLayout.jsx` | Menü, üst bar ve içerik için ortak yerleşim |
+| `src/components/` | Tekrar kullanılan parçalar: TopNav (üst menü), ScheduleTable, SessionMembers, EditForm… |
+| `src/layouts/DashboardLayout.jsx` | Üst menü, sayfa içeriği ve alt bilgi için ortak yerleşim |
+| `src/styles.css`, `src/studio-theme.css` | Yerleşim ve koyu tema renkleri |
 | `src/services/` | API istekleri; her konu kendi servis dosyasında |
 | `src/api.js` | Ortak istek fonksiyonu ve hata mesajları |
 | `src/App.jsx` | Adresteki `#sayfa/üyeId` bilgisine göre sayfayı seçer |
@@ -51,6 +52,7 @@ Network'te `DELETE /api/members/deleteMember/{id}`.
 | Aidatlar | Aidat girme, ödendi/bekliyor | **Ödeme tarihi**, **Bu dönem kaydını sil** |
 | Raporlar | – | **Yeni sayfa**: haftalık/aylık tahsilat, bekleyen aidatlar, aidat durumu tablosu |
 | Ek özellik | – | **Excel'e aktar**: Türkçe Excel'de açılan CSV (`utils/exportCsv.js`) |
+| Görünüm | Açık renkli tema, sol menü | **Koyu tema**, üstte menü (telefonda ☰ ile açılır), ders renk noktaları, yeni logo |
 
 Formlarda boş ad gibi geçersiz girişler hem arayüzde hem API'de engellenir;
 yükleniyor, boş liste ve hata durumları `components/Feedback.jsx` ile gösterilir.

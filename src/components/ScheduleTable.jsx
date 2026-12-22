@@ -1,6 +1,7 @@
 // Oturum listesini tablonun satırlarına dönüştürür; kendi başına API isteği göndermez.
 // onEdit / onMembers / onDelete verilirse ilgili butonlar gösterilir (Genel Bakış'ta verilmez).
 import { dateLabel } from '../api.js';
+import { lessonTone } from '../utils/lessonColor.js';
 
 export default function ScheduleTable({ sessions, showDate = false, onEdit, onMembers, onDelete, deletingId }) {
   const hasActions = onEdit || onMembers || onDelete;
@@ -22,7 +23,7 @@ export default function ScheduleTable({ sessions, showDate = false, onEdit, onMe
             <tr key={session.id}>
               {showDate && <td className="nowrap">{dateLabel(session.date)}</td>}
               <td><span className="time-pill">{session.time}</span></td>
-              <td className="lesson-name">{session.lesson}</td>
+              <td><span className={`lesson-chip tone-${lessonTone(session.lesson)}`}>{session.lesson}</span></td>
               <td>{session.room}</td>
               <td>
                 <span className="trainer-cell">
