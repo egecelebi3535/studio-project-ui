@@ -22,6 +22,11 @@ export function updateMember(memberId, name) {
   });
 }
 
+// Üyeyi id ile siler. Network'te DELETE deleteMember/{id} olarak görünür.
+export function deleteMember(memberId) {
+  return request(`/api/members/deleteMember/${memberId}`, { method: 'DELETE' });
+}
+
 export function getMemberLessons(memberId, options) {
   return request(`/api/members/getMemberLessons/${memberId}`, options);
 }
