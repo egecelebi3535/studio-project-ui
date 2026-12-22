@@ -6,6 +6,7 @@ import { getCollectionReport, getDuesStatus } from '../services/report.service.j
 import useResource from '../hooks/useResource.js';
 import { PageHeading, Resource } from '../components/Feedback.jsx';
 import Icon from '../components/Icon.jsx';
+import { downloadDuesCsv } from '../utils/exportCsv.js';
 
 function SummaryCard({ label, amount, caption, tone }) {
   return (
@@ -43,6 +44,14 @@ export default function ReportsPage() {
         <button className="button secondary" onClick={() => { report.reload(); dues.reload(); }}>
           <Icon name="refresh" size={17} />
           Yenile
+        </button>
+        <button
+          className="button primary"
+          disabled={!report.data || !dues.data}
+          onClick={() => downloadDuesCsv(report.data, dues.data.filter(filters[filter].test))}
+        >
+          <Icon name="chart" size={17} />
+          Excel'e aktar
         </button>
       </PageHeading>
 
