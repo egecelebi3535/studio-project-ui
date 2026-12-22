@@ -59,3 +59,8 @@ export function updateMemberDue(memberId, period, { amount, isPaid }) {
     body: { amount: Number(amount), isPaid },
   });
 }
+
+// Hatalı dönem aidatını siler; üye ve diğer dönemler korunur.
+export function deleteMemberDue(memberId, period) {
+  return request(`/api/members/deleteMemberDue/${memberId}/${period}`, { method: 'DELETE' });
+}
