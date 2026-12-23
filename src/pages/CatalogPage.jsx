@@ -50,12 +50,13 @@ const catalogs = {
   },
 };
 
-const nameFieldFor = (label) => ({ name: 'name', label, required: true, minLength: 2, maxLength: 100, autoComplete: 'off' });
+// Eğitmen ve ders türü adı yalnızca rakamdan oluşamaz; salon adı "101" gibi olabilir.
+const nameFieldFor = (label, requireLetter) => ({ name: 'name', label, required: true, minLength: 2, maxLength: 100, autoComplete: 'off', requireLetter });
 
 // Yeni kayıt (item.id yok) veya mevcut kaydın adını düzenleme formu.
 function CatalogEditor({ kind, config, item, onSaved, onCancel }) {
   const isNew = !item.id;
-  const fields = [nameFieldFor(config.nameLabel)];
+  const fields = [nameFieldFor(config.nameLabel, kind !== 'rooms')];
   const initial = { name: item.name || '' };
   // Yeni eğitmen eklerken saatlik ücret de istenir; mevcut eğitmenin ücreti ayrı panelden yönetilir.
   if (isNew && kind === 'trainers') {

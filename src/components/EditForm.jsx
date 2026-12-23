@@ -51,6 +51,9 @@ export default function EditForm({ initial, fields, onSave, label = 'Değişikli
     if (typeof values.name === 'string' && values.name.trim().length < 2) {
       setError(new ApiError('Ad en az 2 karakter olmalıdır; yalnızca boşluk olamaz.', 400)); return;
     }
+    // Üye, eğitmen ve ders türü adı yalnızca rakamdan oluşamaz (ör. "123"); en az bir harf gerekir.
+    const digitsOnly = fields.find((field) => field.requireLetter && !/\p{L}/u.test(values[field.name]));
+    if (digitsOnly) { setError(new ApiError(`${digitsOnly.label} yalnızca rakam veya işaretten oluşamaz; en az bir harf içermelidir.`, 400)); return; }
     const outOfRange = rangeMessage(fields, values);
     if (outOfRange) { setError(new ApiError(outOfRange, 400)); return; }
     // Tutar alanları sayıya çevrilerek gönderilir; virgüllü yazım da kabul edilir.
@@ -64,7 +67,7 @@ export default function EditForm({ initial, fields, onSave, label = 'Değişikli
   return <form className="edit-form" onSubmit={submit} noValidate>
     <fieldset disabled={busy}>
       <div className="form-grid">{fields.map((field) => {
-        const { name, label: fieldLabel, type = 'text', options = [], help, numeric, ...rest } = field;
+        const { name, label: fieldLabel, type = 'text', options = [], help, numeric, requireLetter, ...rest } = field;
         if (type === 'checks') return <fieldset key={name} className="checks"><legend>{fieldLabel}</legend>{options.map((option) => <label key={option.id} className="check-label"><input type="checkbox" checked={values[name].includes(option.id)} onChange={(e) => change(name, e.target.checked ? [...values[name], option.id] : values[name].filter((id) => id !== option.id))}/>{option.name}</label>)}{help && <small>{help}</small>}</fieldset>;
         if (type === 'checkbox') return <label key={name} className="check-label"><input type="checkbox" checked={values[name]} onChange={(e) => change(name, e.target.checked)}/>{fieldLabel}</label>;
         return <label key={name} className="field"><span>{fieldLabel}</span>{type === 'select' ? <select value={values[name]} onChange={(e) => change(name, e.target.value)} {...rest}><option value="">Seçiniz</option>{options.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}</select> : <input type={type} value={values[name]} onChange={(e) => change(name, e.target.value)} {...rest}/>} {help && <small>{help}</small>}</label>;
@@ -76,6 +79,6 @@ export default function EditForm({ initial, fields, onSave, label = 'Değişikli
   </form>;
 }
 
-export const nameField = { name: 'name', label: 'Üye adı', required: true, minLength: 2, maxLength: 100, autoComplete: 'off' };
+export const nameField = { name: 'name', label: 'Üye adı', required: true, minLength: 2, maxLength: 100, autoComplete: 'off', requireLetter: true };
 // Tutar alanı: metin kutusu + rakam deseni. Böylece "boş" ile "harf yazıldı" ayrı ayrı anlaşılır.
 export const amountField = (name, label) => ({ name, label, type: 'text', inputMode: 'decimal', autoComplete: 'off', required: true, pattern: '\\s*\\d+([.,]\\d{1,2})?\\s*', numeric: { min: 0, max: 1000000 }, help: 'Türk lirası · Örnek: 1000 veya 1250,50' });
