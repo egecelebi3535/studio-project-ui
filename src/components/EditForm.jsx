@@ -3,6 +3,21 @@ import { useState } from 'react';
 import { ApiError } from '../api.js';
 import { ErrorMessage } from './Feedback.jsx';
 
+// Tarayıcının alan kontrolüne göre kullanıcıya hatanın nedenini söyleyen mesajı üretir.
+function invalidMessage(input) {
+  const label = input?.closest('label')?.querySelector('span')?.textContent || 'Bu alan';
+  const v = input?.validity;
+  if (!v) return 'Form bilgilerini kontrol edin.';
+  if (input.type === 'number' && (v.badInput || v.valueMissing)) return `${label}: yalnızca rakam kullanarak bir tutar girin (örnek: 1000).`;
+  if (v.valueMissing) return input.tagName === 'SELECT' ? `${label}: listeden bir seçim yapın.` : `${label} boş bırakılamaz.`;
+  if (v.rangeUnderflow) return `${label} en az ${input.min} olmalıdır.`;
+  if (v.rangeOverflow) return `${label} en fazla ${Number(input.max).toLocaleString('tr-TR')} olabilir.`;
+  if (v.stepMismatch) return `${label}: en fazla iki ondalık basamak girin (örnek: 1250,50).`;
+  if (v.tooShort) return `${label} en az ${input.minLength} karakter olmalıdır.`;
+  if (v.tooLong) return `${label} en fazla ${input.maxLength} karakter olabilir.`;
+  return `${label} geçerli değil.`;
+}
+
 export default function EditForm({ initial, fields, onSave, label = 'Değişiklikleri kaydet', onCancel }) {
   const [values, setValues] = useState(initial);
   const [error, setError] = useState(null);
@@ -14,8 +29,10 @@ export default function EditForm({ initial, fields, onSave, label = 'Değişikli
     setError(null); setSuccess(false);
     const form = event.currentTarget;
     if (!form.checkValidity()) {
-      setError(new ApiError('Zorunlu alanları doldurun; tarih, saat ve tutar aralıklarını kontrol edin.', 400));
-      form.querySelector(':invalid')?.focus();
+      // İlk hatalı alanı bulur ve o alana özel mesaj gösterir (ör. tutara harf yazıldıysa).
+      const invalid = form.querySelector('input:invalid, select:invalid, textarea:invalid');
+      setError(new ApiError(invalidMessage(invalid), 400));
+      invalid?.focus();
       return;
     }
     if (typeof values.name === 'string' && values.name.trim().length < 2) {
