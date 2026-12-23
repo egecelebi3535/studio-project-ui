@@ -7,7 +7,7 @@ Studio Management API'ye bağlanır. Veriyi Supabase'den doğrudan değil, API �
 ## Başlangıç reposu
 
 Proje, [goncakoprulu/studio-management-starter](https://github.com/goncakoprulu/studio-management-starter)
-reposundan başlatıldı. İlk commit (`Explain the frontend source files in Turkish`) hocanın hazır kodudur;
+reposundan başlatıldı. `Explain the frontend source files in Turkish` commit'i ve ondan önceki commit'ler hocanın hazır kodudur;
 sonraki commit'ler benim eklediklerimdir.
 Başlangıç reposunun kendi açıklaması: [docs/BASLANGIC-README.md](docs/BASLANGIC-README.md).
 
