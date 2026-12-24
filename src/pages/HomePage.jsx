@@ -8,6 +8,7 @@ import { Resource } from '../components/Feedback.jsx';
 import StatCard from '../components/StatCard.jsx';
 import ScheduleTable from '../components/ScheduleTable.jsx';
 import Icon from '../components/Icon.jsx';
+import { lessonTone } from '../utils/lessonColor.js';
 
 // Salon filtresi yüklenmiş listeyi kullanır; yeniden istek göndermez.
 function TodaySchedule({ sessions, selectedRoom, onRoomChange }) {
@@ -40,7 +41,7 @@ export default function HomePage() {
   return <>
     <section className="studio-welcome" aria-labelledby="home-title">
       <div className="studio-welcome-copy">
-        <p className="studio-kicker"><span /> {dateLabel(studioDate())}</p>
+        <p className="studio-kicker">{dateLabel(studioDate())}</p>
         <h1 id="home-title">Genel Bakış</h1>
         <p>Bugünün derslerini görün, yeni oturum planlayın ve üyelerinizi yönetin.</p>
         <div className="studio-actions">
@@ -48,17 +49,13 @@ export default function HomePage() {
           <a className="button studio-action-outline" href="#members/new"><Icon name="member-add" size={18} /> Yeni üye</a>
         </div>
       </div>
-      <svg className="studio-motion" viewBox="0 0 420 236" fill="none" aria-hidden="true">
-        <defs><pattern id="studio-grid" width="23" height="23" patternUnits="userSpaceOnUse"><path d="M23 0H0v23" stroke="#e4ecd9" strokeOpacity=".24" /></pattern></defs>
-        <path fill="url(#studio-grid)" opacity=".48" d="M0 0h420v236H0z" />
-        <circle cx="298" cy="116" r="86" fill="#e6a88b" />
-        <circle cx="298" cy="116" r="72" stroke="#213b2e" strokeOpacity=".55" strokeDasharray="3 7" />
-        <path d="M12 189c55 0 95-4 136-37 39-32 58-99 111-113 60-16 135 35 163 78" stroke="#f4f2dd" strokeWidth="2.4" />
-        <path d="M19 213c104-6 123-32 153-64 43-47 76-67 117-68 55-1 99 23 131 48" stroke="#f4f2dd" strokeWidth="1.4" strokeOpacity=".69" />
-        <path d="M66 231c67-11 110-32 133-60 29-35 52-54 96-48 26 3 89 28 125 51" stroke="#f4f2dd" strokeWidth="1.4" strokeOpacity=".65" />
-        <circle cx="148" cy="152" r="5" fill="#f4f2dd" stroke="#20382d" strokeWidth="2" />
-        <path d="M298 101v30m-15-15h30" stroke="#213b2e" strokeWidth="1.4" />
-      </svg>
+      {/* Bugünkü dersler, ders türünün rengiyle saat sırasına göre dizilir. */}
+      <ol className="today-strip" aria-label="Bugünkü dersler">
+        {(sessions.data || []).slice(0, 5).map((session) => <li key={session.id} className={`tone-${lessonTone(session.lesson)}`}>
+          <strong>{session.time}</strong><span>{session.lesson}</span><small>{session.room}</small>
+        </li>)}
+        {sessions.data?.length === 0 && <li className="today-empty">Bugün ders yok</li>}
+      </ol>
     </section>
 
     <section aria-label="Stüdyo özeti" className="studio-overview">
@@ -71,7 +68,7 @@ export default function HomePage() {
 
     <section className="panel schedule-panel" aria-labelledby="today-title">
       <div className="panel-heading">
-        <div><span className="eyebrow">DERS PROGRAMI</span><h2 id="today-title">Bugünkü oturumlar</h2></div>
+        <div><h2 id="today-title">Bugünkü oturumlar</h2></div>
         <div className="schedule-actions">
           <button className="icon-button schedule-refresh" type="button" aria-label="Genel bakışı yenile" title="Genel bakışı yenile" onClick={() => { summary.reload(); sessions.reload(); }}><Icon name="refresh" size={19} /></button>
           <a className="button secondary" href="#sessions">Tüm program <Icon name="arrow" size={16} /></a>

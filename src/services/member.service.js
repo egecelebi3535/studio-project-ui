@@ -22,6 +22,11 @@ export function updateMember(memberId, name) {
   });
 }
 
+// Üyeyi id ile siler. Network'te DELETE deleteMember/{id} olarak görünür.
+export function deleteMember(memberId) {
+  return request(`/api/members/deleteMember/${memberId}`, { method: 'DELETE' });
+}
+
 export function getMemberLessons(memberId, options) {
   return request(`/api/members/getMemberLessons/${memberId}`, options);
 }
@@ -53,4 +58,9 @@ export function updateMemberDue(memberId, period, { amount, isPaid }) {
     method: 'PUT',
     body: { amount: Number(amount), isPaid },
   });
+}
+
+// Hatalı dönem aidatını siler; üye ve diğer dönemler korunur.
+export function deleteMemberDue(memberId, period) {
+  return request(`/api/members/deleteMemberDue/${memberId}/${period}`, { method: 'DELETE' });
 }
