@@ -56,3 +56,7 @@ Network'te `DELETE /api/members/deleteMember/{id}`.
 
 Formlarda boş ad gibi geçersiz girişler hem arayüzde hem API'de engellenir;
 yükleniyor, boş liste ve hata durumları `components/Feedback.jsx` ile gösterilir.
+
+## Sunum sonrası değişiklikler
+
+Sunumdan sonra projeye yeni bir özellik eklenmedi ve kodda düzeltme yapılmadı. Uygulama sunumda gösterilen haliyle teslim edilmiştir.
