@@ -15,6 +15,7 @@ const paths = {
   menu: 'M4 6h16 M4 12h16 M4 18h16',
   close: 'm6 6 12 12 M6 18 18 6',
   plus: 'M12 5v14 M5 12h14',
+  chart: 'M3 21h18 M6 17v-5 M11 17V7 M16 17v-8 M21 17V4',
 };
 export default function Icon({ name, size = 20 }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name] || paths.home} /></svg>;

@@ -4,13 +4,15 @@ import { studioDate } from '../api.js';
 import { getLessonTypes, getRooms } from '../services/catalog.service.js';
 import {
   createSession,
+  deleteSession,
   getSessionById,
   getSessions,
   updateSession,
 } from '../services/session.service.js';
 import { getTrainers } from '../services/trainer.service.js';
 import useResource from '../hooks/useResource.js';
-import { PageHeading, Resource } from '../components/Feedback.jsx';
+import { ErrorMessage, PageHeading, Resource } from '../components/Feedback.jsx';
+import SessionMembers from '../components/SessionMembers.jsx';
 import EditForm from '../components/EditForm.jsx';
 import ScheduleTable from '../components/ScheduleTable.jsx';
 import Icon from '../components/Icon.jsx';
@@ -95,6 +97,10 @@ export default function SessionsPage({ startCreating = false }) {
   const [roomId, setRoomId] = useState('');
   const [editing, setEditing] = useState(startCreating ? {} : null);
   const [notice, setNotice] = useState('');
+  // Silme hatası, o an silinen oturum ve katılımcı paneli açık olan oturum
+  const [actionError, setActionError] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
+  const [attending, setAttending] = useState(null);
   const rooms = useResource(getRooms);
   const loadSessions = useCallback(
     (options) => getSessions({ date, roomId }, options),
@@ -107,6 +113,24 @@ export default function SessionsPage({ startCreating = false }) {
     setEditing(null);
     setNotice('Oturum kaydedildi. Kaydın tarihindeki program gösteriliyor.');
     sessions.reload();
+  }
+  // Sil: onay ister, API'ye DELETE gönderir; başarılıysa listeyi API'den yeniden alır.
+  async function handleDelete(session) {
+    if (!window.confirm(`${session.lesson} (${session.date} ${session.time}, ${session.room}) oturumu silinsin mi? Bu oturuma kayıtlı üyelerin kaydı da kaldırılır.`)) return;
+    setDeletingId(session.id);
+    setActionError(null);
+    setNotice('');
+    try {
+      await deleteSession(session.id);
+      if (editing?.id === session.id) setEditing(null);
+      if (attending?.id === session.id) setAttending(null);
+      setNotice(`${session.lesson} ${session.time} oturumu silindi.`);
+      sessions.reload();
+    } catch (error) {
+      setActionError(error);
+    } finally {
+      setDeletingId(null);
+    }
   }
   return (
     <>
@@ -134,6 +158,7 @@ export default function SessionsPage({ startCreating = false }) {
           {notice}
         </p>
       )}
+      <ErrorMessage error={actionError} />
       <Resource
         resource={rooms}
         empty="Henüz salon bulunmuyor. Oturum oluşturmak için salon gerekiyor."
@@ -193,6 +218,9 @@ export default function SessionsPage({ startCreating = false }) {
           </>
         )}
       </Resource>
+      {attending && (
+        <SessionMembers key={attending.id} session={attending} onClose={() => setAttending(null)} />
+      )}
       <section className="panel">
         <div className="panel-heading">
           <h2>Planlanan dersler</h2>
@@ -210,6 +238,13 @@ export default function SessionsPage({ startCreating = false }) {
                 setNotice('');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
+              onMembers={(session) => {
+                setAttending(session);
+                setNotice('');
+                setActionError(null);
+              }}
+              onDelete={handleDelete}
+              deletingId={deletingId}
             />
           )}
         </Resource>

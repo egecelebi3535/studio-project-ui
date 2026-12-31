@@ -1,8 +1,9 @@
 // Seçilen üyenin ders kayıtlarını, aylık ücretini ve dönem aidatını yönetir.
 import { useCallback, useState } from 'react';
-import { money, studioDate } from '../api.js';
+import { dateLabel, money, studioDate } from '../api.js';
 import { getLessonTypes } from '../services/catalog.service.js';
 import {
+  deleteMemberDue,
   getMemberDue,
   getMemberLessons,
   getMemberMonthlyFee,
@@ -12,7 +13,7 @@ import {
   updateMemberMonthlyFee,
 } from '../services/member.service.js';
 import useResource from '../hooks/useResource.js';
-import { PageHeading, Resource } from '../components/Feedback.jsx';
+import { ErrorMessage, PageHeading, Resource } from '../components/Feedback.jsx';
 import EditForm, { amountField } from '../components/EditForm.jsx';
 import Icon from '../components/Icon.jsx';
 
@@ -75,6 +76,25 @@ function PeriodDue({ memberId, period }) {
   );
   const due = useResource(loadDue);
   const [notice, setNotice] = useState('');
+  const [deleteError, setDeleteError] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
+  // Hatalı aidat kaydını siler: yalnızca bu üyenin bu dönemi silinir, üye ve diğer dönemler korunur.
+  async function handleDelete() {
+    if (!window.confirm(`${period} dönemine ait aidat kaydı silinsin mi?`)) return;
+    setDeleting(true);
+    setDeleteError(null);
+    setNotice('');
+    try {
+      await deleteMemberDue(memberId, period);
+      setNotice('Dönem aidat kaydı silindi.');
+      due.reload();
+    } catch (error) {
+      setDeleteError(error);
+    } finally {
+      setDeleting(false);
+    }
+  }
   return (
     <Resource resource={due}>
       {(data) => (
@@ -87,6 +107,7 @@ function PeriodDue({ memberId, period }) {
             </span>
             <strong>{money(data.amount)}</strong>
           </div>
+          {data.paidAt && <p className="muted">Ödeme tarihi: {dateLabel(data.paidAt)}</p>}
           <p className="muted">
             {data.isRecorded
               ? 'Bu dönemin tutarı ve ödeme durumu kayıtlı.'
@@ -110,6 +131,14 @@ function PeriodDue({ memberId, period }) {
               due.reload();
             }}
           />
+          <ErrorMessage error={deleteError} />
+          {data.isRecorded && (
+            <div className="form-actions">
+              <button className="button secondary danger-text" onClick={handleDelete} disabled={deleting}>
+                {deleting ? 'Siliniyor…' : 'Bu dönem kaydını sil'}
+              </button>
+            </div>
+          )}
         </>
       )}
     </Resource>

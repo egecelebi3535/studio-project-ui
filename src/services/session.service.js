@@ -36,3 +36,21 @@ export function createSession(values) {
 export function updateSession(id, values) {
   return request(`/api/sessions/updateSession/${id}`, { method: 'PUT', body: toSessionBody(values) });
 }
+
+// Oturumu siler. Network'te DELETE deleteSession/{id} olarak görünür.
+export function deleteSession(id) {
+  return request(`/api/sessions/deleteSession/${id}`, { method: 'DELETE' });
+}
+
+// Üye–oturum kayıtları: oturuma kayıtlı üyeler, üye ekleme ve yanlış kaydı kaldırma.
+export function getSessionMembers(sessionId, options) {
+  return request(`/api/sessions/getSessionMembers/${sessionId}`, options);
+}
+
+export function addSessionMember(sessionId, memberId) {
+  return request(`/api/sessions/addSessionMember/${sessionId}`, { method: 'POST', body: { memberId } });
+}
+
+export function removeSessionMember(sessionId, memberId) {
+  return request(`/api/sessions/removeSessionMember/${sessionId}/${memberId}`, { method: 'DELETE' });
+}
